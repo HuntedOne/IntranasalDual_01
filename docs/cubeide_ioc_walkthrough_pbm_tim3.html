@@ -1,0 +1,237 @@
+<style>
+.step-wrap { font-size:14px; color:var(--color-text-primary); }
+.step-nav { display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+.step-dot { width:10px; height:10px; border-radius:50%; background:var(--color-border-secondary); cursor:pointer; transition:background .2s; flex-shrink:0; }
+.step-dot.active { background:var(--color-text-info); }
+.step-panel { border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-lg); overflow:hidden; }
+.step-header { padding:14px 18px 10px; border-bottom:0.5px solid var(--color-border-tertiary); }
+.step-num { font-size:11px; color:var(--color-text-tertiary); margin-bottom:2px; }
+.step-title { font-size:15px; font-weight:500; color:var(--color-text-primary); }
+.step-body { padding:16px 18px; }
+.screen-mock { border:0.5px solid var(--color-border-secondary); border-radius:var(--border-radius-md); background:var(--color-background-secondary); padding:12px 14px; margin-bottom:14px; font-size:13px; font-family:var(--font-mono); line-height:1.7; }
+.screen-mock .menu { color:var(--color-text-tertiary); font-size:11px; margin-bottom:8px; letter-spacing:.03em; }
+.screen-mock .highlight { background:var(--color-background-info); color:var(--color-text-info); border-radius:3px; padding:1px 5px; }
+.screen-mock .highlight-warn { background:var(--color-background-warning); color:var(--color-text-warning); border-radius:3px; padding:1px 5px; }
+.screen-mock .highlight-ok { background:var(--color-background-success); color:var(--color-text-success); border-radius:3px; padding:1px 5px; }
+.screen-mock .row { display:flex; justify-content:space-between; align-items:center; padding:3px 0; border-bottom:0.5px solid var(--color-border-tertiary); }
+.screen-mock .row:last-child { border-bottom:none; }
+.screen-mock .lbl { color:var(--color-text-secondary); }
+.screen-mock .val { font-weight:500; }
+.note { font-size:12px; color:var(--color-text-secondary); line-height:1.6; margin-top:10px; }
+.note strong { font-weight:500; color:var(--color-text-primary); }
+.pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; margin-right:4px; }
+.pill-blue { background:var(--color-background-info); color:var(--color-text-info); }
+.pill-warn { background:var(--color-background-warning); color:var(--color-text-warning); }
+.pill-ok { background:var(--color-background-success); color:var(--color-text-success); }
+.btn-row { display:flex; gap:10px; margin-top:16px; }
+.btn-row button { flex:1; }
+.path { font-size:12px; background:var(--color-background-secondary); border:0.5px solid var(--color-border-secondary); border-radius:var(--border-radius-md); padding:6px 10px; font-family:var(--font-mono); color:var(--color-text-secondary); margin-bottom:10px; }
+</style>
+
+<div class="step-wrap">
+<h2 class="sr-only">STM32CubeIDE IOC configuration walkthrough for TIM3 two-channel PWM PBM project</h2>
+
+<div class="step-nav" id="dots"></div>
+<div class="step-panel" id="panel"></div>
+
+<div class="btn-row">
+  <button onclick="go(-1)" id="btn-prev">← Previous</button>
+  <button onclick="go(1)" id="btn-next">Next →</button>
+</div>
+</div>
+
+<script>
+const steps = [
+{
+  title: "Create new STM32 project",
+  where: "File → New → STM32 Project",
+  content: `<div class="screen-mock">
+  <div class="menu">STM32CubeIDE  ▸  File  ▸  New  ▸  STM32 Project</div>
+  <div class="row"><span class="lbl">Target board search</span><span class="val"><span class="highlight">32F411EDISCOVERY</span></span></div>
+  <div class="row"><span class="lbl">Board shown in list</span><span class="val">STM32F411E-DISCO</span></div>
+  <div class="row"><span class="lbl">Project name</span><span class="val">PBM_NIR_Intranasal</span></div>
+  <div class="row"><span class="lbl">Targeted language</span><span class="val">C</span></div>
+  <div class="row"><span class="lbl">Binary type</span><span class="val">Executable</span></div>
+</div>
+<p class="note">Type <strong>32F411EDISCOVERY</strong> in the board selector search box. Select the board from the list — not just the MCU. Choosing the board pre-loads the on-board LEDs, button, and MEMS sensor pin assignments so you don't accidentally reuse them. Click <strong>Finish</strong>. When asked "Initialize all peripherals with their default mode?", click <strong>No</strong> — you'll configure them manually.</p>`,
+},
+{
+  title: "Clock configuration — set 100 MHz",
+  where: "IOC editor → Clock Configuration tab",
+  content: `<div class="screen-mock">
+  <div class="menu">IOC editor  ▸  Clock Configuration tab</div>
+  <div class="row"><span class="lbl">Input frequency (HSE)</span><span class="val">8 MHz (crystal on board)</span></div>
+  <div class="row"><span class="lbl">PLL source</span><span class="val"><span class="highlight">HSE</span></span></div>
+  <div class="row"><span class="lbl">PLLM</span><span class="val">4</span></div>
+  <div class="row"><span class="lbl">PLLN</span><span class="val">100</span></div>
+  <div class="row"><span class="lbl">PLLP</span><span class="val">2</span></div>
+  <div class="row"><span class="lbl">System clock source</span><span class="val"><span class="highlight">PLLCLK</span></span></div>
+  <div class="row"><span class="lbl">HCLK (AHB)</span><span class="val"><span class="highlight-ok">100 MHz</span></span></div>
+  <div class="row"><span class="lbl">APB1 prescaler</span><span class="val">2  →  APB1 = 50 MHz</span></div>
+  <div class="row"><span class="lbl">TIM3 clock (×2 multiplier)</span><span class="val"><span class="highlight-ok">100 MHz</span></span></div>
+</div>
+<p class="note"><strong>Why the ×2 multiplier matters:</strong> APB1 runs at 50 MHz because its prescaler is 2. STM32 timer peripherals on APB1 automatically receive double the APB1 clock when the APB prescaler is not 1 — so TIM3 gets 100 MHz even though APB1 is 50 MHz. This is baked into the hardware and the CubeMX clock tree will show it. The green "100 MHz" confirmation next to TIMxCLK is what you're looking for.</p>`,
+},
+{
+  title: "Enable TIM3 — channel mode selection",
+  where: "IOC editor → Pinout & Configuration → Timers → TIM3",
+  content: `<div class="screen-mock">
+  <div class="menu">Timers  ▸  TIM3  ▸  Mode section (top panel)</div>
+  <div class="row"><span class="lbl">Channel1</span><span class="val"><span class="highlight">PWM Generation CH1</span></span></div>
+  <div class="row"><span class="lbl">Channel2</span><span class="val"><span class="highlight">PWM Generation CH2</span></span></div>
+  <div class="row"><span class="lbl">Channel3</span><span class="val">Disable</span></div>
+  <div class="row"><span class="lbl">Channel4</span><span class="val">Disable</span></div>
+  <div class="row"><span class="lbl">Clock Source</span><span class="val">Internal Clock</span></div>
+</div>
+<p class="note">In the left tree, expand <strong>Timers</strong> and click <strong>TIM3</strong>. The Mode panel appears at the top right. Use the dropdowns to set Channel1 and Channel2 to <strong>PWM Generation CH1/CH2</strong>. Leave Clock Source as Internal Clock. As soon as you enable the channels, the Pinout view will turn <strong>PA6 and PA7 green</strong>, showing they're now assigned to TIM3.</p>`,
+},
+{
+  title: "TIM3 — counter settings (Parameter Settings)",
+  where: "IOC editor → TIM3 → Configuration → Parameter Settings tab",
+  content: `<div class="screen-mock">
+  <div class="menu">TIM3  ▸  Configuration  ▸  Parameter Settings</div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);margin:4px 0 8px;">Counter Settings</div>
+  <div class="row"><span class="lbl">Prescaler (PSC)</span><span class="val"><span class="highlight">999</span></span></div>
+  <div class="row"><span class="lbl">Counter Mode</span><span class="val">Up</span></div>
+  <div class="row"><span class="lbl">Counter Period (ARR)</span><span class="val"><span class="highlight">2499</span></span></div>
+  <div class="row"><span class="lbl">Internal Clock Division (CKD)</span><span class="val">No Division</span></div>
+  <div class="row"><span class="lbl">Auto-Reload Preload</span><span class="val"><span class="highlight">Enable</span></span></div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);margin:10px 0 8px;">Resulting frequency</div>
+  <div class="row"><span class="lbl">Timer clock</span><span class="val">100 MHz</span></div>
+  <div class="row"><span class="lbl">Counter clock</span><span class="val">100 MHz / 1000 = <span class="highlight-ok">100 kHz</span></span></div>
+  <div class="row"><span class="lbl">PWM frequency</span><span class="val">100 kHz / 2500 = <span class="highlight-ok">40.000 Hz</span></span></div>
+</div>
+<p class="note"><strong>PSC = 999</strong> means the prescaler divides by (999+1) = 1000. <strong>ARR = 2499</strong> means the counter counts from 0 to 2499, then resets — 2500 ticks per cycle. Enable <strong>Auto-Reload Preload</strong> so any ARR changes you make at runtime take effect cleanly at the start of the next cycle, not mid-pulse.</p>`,
+},
+{
+  title: "TIM3 — PWM channel settings (Pulse / mode / preload)",
+  where: "IOC editor → TIM3 → Configuration → Parameter Settings tab (continued)",
+  content: `<div class="screen-mock">
+  <div class="menu">TIM3  ▸  Configuration  ▸  Parameter Settings  (scroll down)</div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);margin:4px 0 8px;">PWM Generation Channel 1</div>
+  <div class="row"><span class="lbl">Mode</span><span class="val"><span class="highlight">PWM mode 1</span></span></div>
+  <div class="row"><span class="lbl">Pulse (CCR1)</span><span class="val"><span class="highlight">1249</span></span></div>
+  <div class="row"><span class="lbl">Output compare preload</span><span class="val"><span class="highlight">Enable</span></span></div>
+  <div class="row"><span class="lbl">Fast mode</span><span class="val">Disable</span></div>
+  <div class="row"><span class="lbl">CH Polarity</span><span class="val">High</span></div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);margin:10px 0 8px;">PWM Generation Channel 2</div>
+  <div class="row"><span class="lbl">Mode</span><span class="val"><span class="highlight">PWM mode 1</span></span></div>
+  <div class="row"><span class="lbl">Pulse (CCR2)</span><span class="val"><span class="highlight">1249</span></span></div>
+  <div class="row"><span class="lbl">Output compare preload</span><span class="val"><span class="highlight">Enable</span></span></div>
+  <div class="row"><span class="lbl">CH Polarity</span><span class="val">High</span></div>
+</div>
+<p class="note"><strong>CCR = 1249</strong> gives duty = 1249/2499 = 49.98% ≈ 50%. <strong>PWM mode 1</strong> means the output is HIGH while CNT &lt; CCR, LOW otherwise — standard active-high PWM. <strong>Output compare preload</strong> is critical: it means a new CCR value written at runtime only latches at the next update event, preventing glitches mid-pulse. Always enable this.</p>`,
+},
+{
+  title: "GPIO pin assignment — PA6 and PA7",
+  where: "IOC editor → Pinout view (chip diagram)",
+  content: `<div class="screen-mock">
+  <div class="menu">Pinout view  (chip graphic, centre panel)</div>
+  <div class="row"><span class="lbl">PA6</span><span class="val"><span class="highlight-ok">TIM3_CH1</span>  (auto-assigned, green)</span></div>
+  <div class="row"><span class="lbl">PA7</span><span class="val"><span class="highlight-ok">TIM3_CH2</span>  (auto-assigned, green)</span></div>
+  <div class="row"><span class="lbl">GPIO mode</span><span class="val">Alternate Function Push Pull (auto)</span></div>
+  <div class="row"><span class="lbl">GPIO speed</span><span class="val">Low  (sufficient for 40 Hz)</span></div>
+  <div class="row"><span class="lbl">Pull-up/pull-down</span><span class="val">No pull-up / no pull-down</span></div>
+  <div class="row"><span class="lbl">Alternate function</span><span class="val">AF2 (TIM3_CH1 / CH2)</span></div>
+</div>
+<p class="note">These pins should auto-populate green as soon as you enable the TIM3 channels. If they show as conflicts (orange/red), another peripheral has claimed them — check if the on-board audio peripheral (CS43L22) or the MEMS sensor is using PA6/PA7. On the 32F411E-DISCO those pins are free for user use. You can also right-click any pin in the chip view and manually assign it.</p>`,
+},
+{
+  title: "USART2 — serial bridge to host",
+  where: "IOC editor → Connectivity → USART2",
+  content: `<div class="screen-mock">
+  <div class="menu">Connectivity  ▸  USART2  ▸  Mode</div>
+  <div class="row"><span class="lbl">Mode</span><span class="val"><span class="highlight">Asynchronous</span></span></div>
+  <div class="row"><span class="lbl">Hardware flow control</span><span class="val">Disable</span></div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);margin:10px 0 8px;">Parameter Settings</div>
+  <div class="row"><span class="lbl">Baud rate</span><span class="val"><span class="highlight">115200</span> Bits/s</span></div>
+  <div class="row"><span class="lbl">Word length</span><span class="val">8 Bits</span></div>
+  <div class="row"><span class="lbl">Parity</span><span class="val">None</span></div>
+  <div class="row"><span class="lbl">Stop bits</span><span class="val">1</span></div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);margin:10px 0 8px;">Auto-assigned pins</div>
+  <div class="row"><span class="lbl">PA2</span><span class="val"><span class="highlight-ok">USART2_TX</span></span></div>
+  <div class="row"><span class="lbl">PA3</span><span class="val"><span class="highlight-ok">USART2_RX</span></span></div>
+</div>
+<p class="note">PA2/PA3 on the 32F411E-DISCO are routed to the ST-Link's virtual COM port, which appears as a serial device on your Pi 5 or laptop over the same USB cable used for programming. No extra USB-serial adapter needed. On Linux it shows up as <strong>/dev/ttyACM0</strong>. This is how your Python session controller sends JSON commands to the firmware.</p>`,
+},
+{
+  title: "NVIC — enable TIM3 interrupt (optional but useful)",
+  where: "IOC editor → System Core → NVIC",
+  content: `<div class="screen-mock">
+  <div class="menu">System Core  ▸  NVIC  ▸  NVIC tab</div>
+  <div class="row"><span class="lbl">TIM3 global interrupt</span><span class="val"><span class="highlight">Enabled  ✓</span></span></div>
+  <div class="row"><span class="lbl">Preemption priority</span><span class="val">0</span></div>
+  <div class="row"><span class="lbl">Sub priority</span><span class="val">0</span></div>
+  <div class="row"><span class="lbl">USART2 global interrupt</span><span class="val"><span class="highlight">Enabled  ✓</span></span></div>
+  <div class="row"><span class="lbl">Preemption priority</span><span class="val">1</span></div>
+</div>
+<p class="note">The TIM3 interrupt fires on every update event (once per 25 ms at 40 Hz). You can use this to count elapsed pulses, enforce the 20-minute session limit, or blink a status LED. USART2 interrupt enables non-blocking receive of JSON commands — essential so the serial receive doesn't block the PWM timing. If you skip this for now, you can add it later without regenerating.</p>`,
+},
+{
+  title: "Project Manager — code generation settings",
+  where: "IOC editor → Project Manager tab",
+  content: `<div class="screen-mock">
+  <div class="menu">IOC editor  ▸  Project Manager tab</div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);margin:4px 0 8px;">Code Generator section</div>
+  <div class="row"><span class="lbl">STM32Cube MCU packages</span><span class="val"><span class="highlight">Copy only necessary library files</span></span></div>
+  <div class="row"><span class="lbl">Generate peripheral init in separate .c/.h</span><span class="val"><span class="highlight">✓ Enabled</span></span></div>
+  <div class="row"><span class="lbl">Set all free pins as analog</span><span class="val">✓ Enabled (reduces power)</span></div>
+  <div class="row"><span class="lbl">Keep user code when re-generating</span><span class="val">✓ (default — do not change)</span></div>
+</div>
+<p class="note"><strong>"Generate peripheral init in separate .c/.h"</strong> puts TIM3 init code in <strong>tim.c / tim.h</strong> and USART2 in <strong>usart.c / usart.h</strong> instead of everything in main.c. This keeps main.c clean and is the right structure for your project. The "keep user code" option means your code inside the <code>/* USER CODE BEGIN */</code> markers is preserved every time you regenerate — never write code outside those markers.</p>`,
+},
+{
+  title: "Generate code — then add the two start calls",
+  where: "Click the Generate Code button (gear icon, top toolbar)",
+  content: `<div class="screen-mock">
+  <div class="menu">main.c  ▸  int main(void)  ▸  after MX init calls</div>
+  <div style="font-family:var(--font-mono);font-size:12px;line-height:1.8;color:var(--color-text-primary)">
+  MX_GPIO_Init();<br>
+  MX_TIM3_Init();<br>
+  MX_USART2_UART_Init();<br>
+  <br>
+  <span class="highlight">/* USER CODE BEGIN 2 */</span><br>
+  HAL_TIM_PWM_Start(&amp;htim3, TIM_CHANNEL_1);<br>
+  HAL_TIM_PWM_Start(&amp;htim3, TIM_CHANNEL_2);<br>
+  <span class="highlight">/* USER CODE END 2 */</span><br>
+  <br>
+  while (1) {<br>
+  &nbsp;&nbsp;<span style="color:var(--color-text-tertiary)">/* USER CODE BEGIN WHILE */</span><br>
+  &nbsp;&nbsp;<span style="color:var(--color-text-tertiary)">/* serial command loop goes here */</span><br>
+  &nbsp;&nbsp;<span style="color:var(--color-text-tertiary)">/* USER CODE END WHILE */</span><br>
+  }<br>
+  </div>
+</div>
+<p class="note">After code generation, open <strong>Core/Src/main.c</strong>. Find the <strong>USER CODE BEGIN 2</strong> section — this runs once after all peripherals are initialised. Add the two <code>HAL_TIM_PWM_Start</code> calls there. PA6 and PA7 will immediately begin outputting 40 Hz / 50% duty square waves. Build with <strong>Ctrl+B</strong>, flash with the Run button (green play arrow). Measure PA6 with a multimeter or oscilloscope to verify before connecting LEDs.</p>`,
+},
+];
+
+let cur = 0;
+
+function render() {
+  const s = steps[cur];
+  document.getElementById('panel').innerHTML = `
+    <div class="step-header">
+      <div class="step-num">Step ${cur+1} of ${steps.length}</div>
+      <div class="step-title">${s.title}</div>
+      <div class="path">${s.where}</div>
+    </div>
+    <div class="step-body">${s.content}</div>`;
+  document.getElementById('btn-prev').disabled = cur === 0;
+  document.getElementById('btn-next').textContent = cur === steps.length-1 ? 'Done ✓' : 'Next →';
+  document.getElementById('btn-next').disabled = cur === steps.length-1;
+  document.querySelectorAll('.step-dot').forEach((d,i) => d.classList.toggle('active', i===cur));
+}
+
+function go(dir) { cur = Math.max(0, Math.min(steps.length-1, cur+dir)); render(); }
+
+const dotsEl = document.getElementById('dots');
+steps.forEach((_,i) => {
+  const d = document.createElement('div');
+  d.className = 'step-dot';
+  d.onclick = () => { cur=i; render(); };
+  dotsEl.appendChild(d);
+});
+
+render();
+</script>
